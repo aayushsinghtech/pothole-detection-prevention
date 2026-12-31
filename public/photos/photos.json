@@ -1,0 +1,45 @@
+[
+ {
+  "file": "munnekollala.jpg",
+  "name": "Munnekollala, Bengaluru",
+  "by": "Gangaasoonu",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Roads_deformed_T_munnekollala_Bengaluru.jpg"
+ },
+ {
+  "file": "delhi.jpg",
+  "name": "Collapsed road, New Delhi",
+  "by": "Rrthakur22",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Broken_Roads_in_India%27s_Capital_New_Delhi.jpg",
+  "note": "The model misses this one: it learned ordinary potholes, not whole-road collapses. That is why the sensor box and citizen reports back it up."
+ },
+ {
+  "file": "hw1.jpg",
+  "name": "Highway survey camera, Brazil (1)",
+  "by": "DNIT, via Passos et al.",
+  "lic": "MIT",
+  "page": "https://github.com/biankatpas/Cracks-and-Potholes-in-Road-Images-Dataset"
+ },
+ {
+  "file": "hw2.jpg",
+  "name": "Highway survey camera, Brazil (2)",
+  "by": "DNIT, via Passos et al.",
+  "lic": "MIT",
+  "page": "https://github.com/biankatpas/Cracks-and-Potholes-in-Road-Images-Dataset"
+ },
+ {
+  "file": "hw3.jpg",
+  "name": "Highway survey camera, Brazil (3)",
+  "by": "DNIT, via Passos et al.",
+  "lic": "MIT",
+  "page": "https://github.com/biankatpas/Cracks-and-Potholes-in-Road-Images-Dataset"
+ },
+ {
+  "file": "hw4.jpg",
+  "name": "Highway survey camera, Brazil (4)",
+  "by": "DNIT, via Passos et al.",
+  "lic": "MIT",
+  "page": "https://github.com/biankatpas/Cracks-and-Potholes-in-Road-Images-Dataset"
+ }
+]

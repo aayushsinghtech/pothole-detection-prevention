@@ -1,0 +1,39 @@
+import { useEffect, useMemo, useState } from 'react'
+import MapView, { type MapApi } from '../components/MapView'
+import { copy, download, Note, Sev, Tag } from '../components/ui'
+import { agencyOf, csv, dueIn, letter, patchCost, priority, size, STATUS } from '../lib/authority'
+import { CLASS_NAMES, type Graph } from '../lib/graph'
+import { advance, PASSES, pass, setFocus, toast, useStore } from '../lib/store'
+import type { Status } from '../lib/types'
+const ORDER: Status[] = ['detected', 'verified', 'assigned', 'repaired', 'closed']
+export default function Authority({ graph: g }: { graph: Graph }) {
+  const ps = useStore((s) => s.potholes), focus = useStore((s) => s.focus), [tab, setTab] = useState<Status | 'all'>('verified'), [office, setOffice] = useState('all'), [q, setQ] = useState(''), [n, setN] = useState(30), [api, setApi] = useState<MapApi | null>(null), [draft, setDraft] = useState(false)
+  const cur = ps.find((p) => p.id === focus) ?? null, count = useMemo(() => Object.fromEntries(ORDER.map((s) => [s, ps.filter((p) => p.status === s).length])), [ps])
+  const list = useMemo(() => ps.filter((p) => (tab === 'all' || p.status === tab) && (office === 'all' || agencyOf(g.edges[p.edge].cls).short === office) && (!q || (p.id + ' ' + g.roadName(p.edge)).toLowerCase().includes(q.toLowerCase()))).map((p) => ({ p, pr: priority(g, p) })).sort((a, b) => b.pr - a.pr), [ps, tab, office, q, g])
+  useEffect(() => { if (cur) setTab(cur.status) }, [cur?.id, cur?.status])
+  useEffect(() => { if (api && cur) api.map.easeTo({ center: g.toLngLat(g.at(cur.edge, cur.d).p), zoom: 15.4, duration: 600 }) }, [api, cur?.id])
+  useEffect(() => { if (cur?.status !== 'repaired') return; const t = setInterval(() => pass(cur.id), 900); return () => clearInterval(t) }, [cur?.id, cur?.status])
+  useEffect(() => setDraft(false), [cur?.id])
+  const late = useMemo(() => ps.filter((p) => (p.status === 'verified' || p.status === 'assigned') && dueIn(g, p) < 0).length, [ps, g]), L = cur && letter(g, cur), a = cur && agencyOf(g.edges[cur.edge].cls), due = cur ? dueIn(g, cur) : 0, z = cur && size(cur.severity)
+  return <div className="view desk"><section className="queue">
+    <header className="head"><div><h1>Repair desk</h1><p>Worst first: severity, then traffic, then how long people have waited. {late} tickets are past their due date.</p></div></header>
+    <div className="tabs" role="group" aria-label="Status">{ORDER.map((s) => <button key={s} aria-pressed={tab === s} onClick={() => { setTab(s); setN(30) }}><b>{count[s]}</b>{STATUS[s].label}</button>)}</div>
+    <div className="filters"><input id="tq" type="search" placeholder="Search road or ticket" aria-label="Search road or ticket" value={q} onChange={(e) => setQ(e.target.value)} /><select id="to" aria-label="Office" value={office} onChange={(e) => setOffice(e.target.value)}><option value="all">All offices</option><option>Highways</option><option>Major roads</option><option>Ward office</option></select><button className="btn" onClick={() => download('potholes.csv', csv(g, list.map((x) => x.p)), 'text/csv')}>Export list</button></div>
+    <ul className="tickets">{list.slice(0, n).map(({ p, pr }) => { const d = dueIn(g, p); return <li key={p.id}><button aria-pressed={p.id === focus} onClick={() => { setFocus(p.id); if (innerWidth <= 900) scrollTo({ top: 0 }) }}><Sev v={p.severity} /><span className="tn"><b>{g.roadName(p.edge)}</b><i>{p.id}, {agencyOf(g.edges[p.edge].cls).short.toLowerCase()}{p.mine ? ', from this demo' : ''}</i></span><span className="tp"><b>{pr}</b><i className={d < 0 && p.status !== 'closed' && p.status !== 'detected' ? 'no' : ''}>{p.status === 'closed' || p.status === 'detected' ? 'priority' : d < 0 ? `${Math.ceil(-d)} d late` : `${Math.ceil(d)} d left`}</i></span></button></li> })}{!list.length && <li className="empty">No tickets match.</li>}</ul>{list.length > n && <button className="btn wide" onClick={() => setN(n + 60)}>Show more of {list.length}</button>}</section>
+    <section className="ticket"><div className="tmap"><MapView graph={g} potholes={ps} selected={focus} label="Ticket map" zoom={12} onReady={setApi} onPothole={setFocus} /></div>
+      {!cur ? <div className="blank"><h2>Pick a ticket</h2><p>Choose one from the list or click a dot on the map to assign a crew and check the repair.</p></div> : <article>
+        <div className="thead"><div><h2>{g.roadName(cur.edge)}</h2><p>{cur.id}, {CLASS_NAMES[g.edges[cur.edge].cls].toLowerCase()} road</p></div><Tag s={cur.status} /></div>
+        <div className="facts"><div><b>{cur.severity.toFixed(1)}</b>severity of 10</div><div><b>{Math.round(cur.conf * 100)}%</b>confidence</div><div><b>{z!.width}×{z!.depth}</b>cm wide × deep, est.</div><div><b>₹{patchCost(cur.severity).toLocaleString('en-IN')}</b>patch cost, est.</div></div>
+        <p>Seen by {cur.sources.camera} camera, {cur.sources.sensor} vehicle and {cur.sources.citizen} citizen report{cur.sources.citizen === 1 ? '' : 's'}. Belongs to <b>{a!.name}</b>{cur.status === 'verified' || cur.status === 'assigned' ? <>, {due < 0 ? <b className="no">{Math.ceil(-due)} days late</b> : `due in ${Math.ceil(due)} days`}</> : null}.</p>
+        {cur.photo && <img className="evidence" src={cur.photo} alt="Photo evidence with detected potholes marked" />}
+        <div className="act">
+          {cur.status === 'detected' && <><button className="btn go" onClick={() => advance(cur.id, 'verified', 'Verified by an inspector')}>Verify by inspector</button><span>Or wait for a second sighting from any vehicle.</span></>}
+          {cur.status === 'verified' && <button className="btn go" onClick={() => { advance(cur.id, 'assigned', `Crew assigned by ${a!.name}`); toast('Crew assigned') }}>Assign a crew</button>}
+          {cur.status === 'assigned' && <><button className="btn go" onClick={() => advance(cur.id, 'repaired', 'Contractor reported the repair as done', { passes: 0, jolts: 0, poor: false })}>Report a good repair</button><button className="btn" onClick={() => advance(cur.id, 'repaired', 'Contractor reported the repair as done', { passes: 0, jolts: 0, poor: true })}>Report a poor patch</button></>}
+          {cur.status === 'repaired' && <div className="proof"><b>Passing vehicles are checking the repair</b><div className="dots">{Array.from({ length: PASSES }, (_, i) => <i key={i} className={i < cur.jolts ? 'bump' : i < cur.jolts + cur.passes ? 'pass' : ''} />)}</div><span>{cur.passes} smooth, {cur.jolts} jolts. {PASSES} smooth passes close the ticket, 2 jolts reopen it.</span></div>}
+          {cur.status === 'closed' && <p className="good">Closed on evidence from the road. Routes no longer avoid this spot.</p>}
+          <button className="btn" onClick={() => setDraft(!draft)} aria-expanded={draft}>{draft ? 'Hide the letter' : 'Complaint letter'}</button></div>
+        {draft && <div className="letter"><b>{L!.subject}</b><pre>{L!.body}</pre><div className="row"><button className="btn dark" onClick={async () => toast((await copy(L!.subject + '\n\n' + L!.body)) ? 'Letter copied' : 'Copying is blocked here. Select the text instead.')}>Copy</button><a className="btn" href={`mailto:?subject=${encodeURIComponent(L!.subject)}&body=${encodeURIComponent(L!.body)}`}>Email</a><a className="btn" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(L!.subject + '\n\n' + L!.body)}`}>WhatsApp</a></div></div>}
+        <h3>History</h3><ol className="history">{[...(cur.events.length ? [] : [{ t: cur.created, text: 'First reported' }]), ...cur.events].reverse().map((e, i) => <li key={i}><time>{new Date(e.t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</time>{e.text}</li>)}</ol></article>}
+      <Note>Offices, due dates and costs are placeholders for the demo. Nothing here is sent to a real authority unless you email or message the letter yourself.</Note></section></div>
+}
