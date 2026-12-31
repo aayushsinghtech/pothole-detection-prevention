@@ -29,14 +29,16 @@ export default function Camera({ graph: g, go }: { graph: Graph; go: (v: any) =>
     if (q.rain) { x.fillStyle = `rgba(170,182,192,${q.rain * 0.0035})`; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(235,242,248,.5)'; x.lineWidth = Math.max(1, w / 900); let s = 9; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647); x.beginPath(); for (let i = 0; i < q.rain * 7; i++) { const a = r() * w, b = r() * h, L = h * (0.02 + r() * 0.04); x.moveTo(a, b); x.lineTo(a - L * 0.22, b + L) } x.stroke() }
     return c
   }, [])
+  // Which picture the latest result belongs to, so "No pothole found" never shows before the model has looked.
+  const now = useRef(src), asked = useRef(src), [checked, setChecked] = useState<typeof src>(null); now.current = src
   const detect = useCallback(async () => {
-    if (busy.current) { again.current = true; return } const c = paint(); if (!c || !worker) return; busy.current = true; again.current = false; setState((s) => (s === 'loading' ? s : 'busy'))
+    if (busy.current) { again.current = true; return } const c = paint(); if (!c || !worker) return; busy.current = true; again.current = false; asked.current = now.current; setState((s) => (s === 'loading' ? s : 'busy'))
     try { const bitmap = await createImageBitmap(c); worker.postMessage({ id: ++seq.current, base: new URL(BASE, location.href).href, bitmap }, [bitmap]) } catch (e) { busy.current = false; setErr('This picture could not be read. Try a JPEG or PNG.'); setState('error') }
   }, [paint])
   useEffect(() => {
     fetch(BASE + 'photos/photos.json').then((r) => r.json()).then((p: Photo[]) => { setPhotos(p); pick(p[0]) }).catch(() => setErr('The sample photos did not load. Upload one of your own.'))
     worker = new DetectWorker(); worker.postMessage({ base: new URL(BASE, location.href).href })
-    worker.onmessage = (e) => { const m = e.data; if (m.type === 'progress') setProg(m.value); else if (m.type === 'ready') { setState('ready'); detect() } else if (m.type === 'result') { busy.current = false; last.current = m.boxes; setBoxes(m.boxes); setMs(m.ms); setState('ready'); if (again.current) detect() } else { busy.current = false; setErr(m.message); setState('error') } }
+    worker.onmessage = (e) => { const m = e.data; if (m.type === 'progress') setProg(m.value); else if (m.type === 'ready') { setState('ready'); detect() } else if (m.type === 'result') { busy.current = false; last.current = m.boxes; setBoxes(m.boxes); setChecked(asked.current); setMs(m.ms); setState('ready'); if (again.current) detect() } else { busy.current = false; setErr(m.message); setState('error') } }
     return () => { worker?.terminate(); worker = null; busy.current = false; stream.current?.getTracks().forEach((t) => t.stop()) }
   }, [detect])
   useEffect(() => { if (src?.kind === 'photo') detect(); else paint() }, [light, rain, blur, src, detect, paint])
@@ -64,9 +66,9 @@ export default function Camera({ graph: g, go }: { graph: Graph; go: (v: any) =>
         <div className="shot"><div className="frame"><canvas ref={view} role="img" aria-label={src ? `${src.name}, with ${shown.length} potholes marked` : 'No picture yet'} />
           {src && shown.map((b, i) => { const s = severity(b); return <div key={i} className="bb" style={{ left: b.x0 * 100 + '%', top: b.y0 * 100 + '%', width: (b.x1 - b.x0) * 100 + '%', height: (b.y1 - b.y0) * 100 + '%', borderColor: sevColor(s) }}><span style={{ background: sevColor(s), color: s < 4 ? '#17191d' : '#fff' }}>{s.toFixed(1)}</span></div> })}</div>
           {state === 'loading' && <div className="loading"><b>Loading the model</b><progress value={prog} max={1} /></div>}
-          <div className="verdict" aria-live="polite">{state === 'error' ? err : state === 'loading' ? '' : shown.length ? <><b>{shown.length}</b> pothole{shown.length > 1 ? 's' : ''} found in {Math.round(ms)} ms</> : state === 'busy' ? 'Looking…' : 'No pothole found'}</div></div>
+          <div className="verdict" aria-live="polite">{state === 'error' ? err : state === 'loading' ? '' : shown.length ? <><b>{shown.length}</b> pothole{shown.length > 1 ? 's' : ''} found in {Math.round(ms)} ms</> : state === 'busy' || !src || checked !== src ? 'Looking…' : 'No pothole found'}</div></div>
         <div className="thumbs">{photos.map((p) => <button key={p.file} aria-pressed={src?.credit?.file === p.file} onClick={() => pick(p)}><img src={BASE + 'photos/' + p.file} alt={p.name} /></button>)}</div>
-        {src?.credit && <p className="credit">{src.credit.name}. Photo: {src.credit.by}, {src.credit.lic}. <a href={src.credit.page} target="_blank" rel="noreferrer">Source</a></p>}{src?.credit?.note && state === 'ready' && !shown.length && <p className="note">{src.credit.note}</p>}{err && state !== 'error' && <p className="bad">{err}</p>}
+        {src?.credit && <p className="credit">{src.credit.name}. Photo: {src.credit.by}, {src.credit.lic}. <a href={src.credit.page} target="_blank" rel="noreferrer">Source</a></p>}{src?.credit?.note && state === 'ready' && checked === src && !shown.length && <p className="note">{src.credit.note}</p>}{err && state !== 'error' && <p className="bad">{err}</p>}
       </div>
       <aside className="panel">
         <div className="row"><label className="btn dark" htmlFor="up">Upload photo or video</label><input id="up" type="file" accept="image/*,video/*" hidden onChange={(e) => { upload(e.target.files?.[0]); e.target.value = '' }} /><button className="btn" onClick={live}>Use camera</button></div>
