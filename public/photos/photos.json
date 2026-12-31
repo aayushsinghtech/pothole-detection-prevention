@@ -4,7 +4,256 @@
   "name": "Munnekollala, Bengaluru",
   "by": "Gangaasoonu",
   "lic": "CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Roads_deformed_T_munnekollala_Bengaluru.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Roads_deformed_T_munnekollala_Bengaluru.jpg",
+  "kind": "clear"
+ },
+ {
+  "file": "hw1.jpg",
+  "name": "Highway survey camera, Brazil (1)",
+  "by": "DNIT, via Passos et al.",
+  "lic": "MIT",
+  "page": "https://github.com/biankatpas/Cracks-and-Potholes-in-Road-Images-Dataset",
+  "kind": "clear",
+  "truth": [
+   [
+    0.67,
+    0.105,
+    0.713,
+    0.148
+   ],
+   [
+    0.68,
+    0.173,
+    0.877,
+    0.513
+   ],
+   [
+    0.514,
+    0.222,
+    0.584,
+    0.303
+   ],
+   [
+    0.472,
+    0.448,
+    0.502,
+    0.488
+   ],
+   [
+    0.787,
+    0.525,
+    0.831,
+    0.564
+   ],
+   [
+    0.417,
+    0.538,
+    0.539,
+    0.683
+   ],
+   [
+    0.853,
+    0.539,
+    0.916,
+    0.583
+   ],
+   [
+    0.758,
+    0.55,
+    0.797,
+    0.6
+   ],
+   [
+    0.772,
+    0.611,
+    0.957,
+    0.822
+   ],
+   [
+    0.43,
+    0.694,
+    0.524,
+    0.758
+   ]
+  ]
+ },
+ {
+  "file": "hw2.jpg",
+  "name": "Highway survey camera, Brazil (2)",
+  "by": "DNIT, via Passos et al.",
+  "lic": "MIT",
+  "page": "https://github.com/biankatpas/Cracks-and-Potholes-in-Road-Images-Dataset",
+  "kind": "clear",
+  "truth": [
+   [
+    0.656,
+    0.545,
+    0.726,
+    0.667
+   ],
+   [
+    0.096,
+    0.672,
+    0.31,
+    0.992
+   ],
+   [
+    0.311,
+    0.731,
+    0.359,
+    0.783
+   ],
+   [
+    0.302,
+    0.901,
+    0.352,
+    0.978
+   ],
+   [
+    0.251,
+    0.964,
+    0.305,
+    1.0
+   ]
+  ]
+ },
+ {
+  "file": "hw3.jpg",
+  "name": "Highway survey camera, Brazil (3)",
+  "by": "DNIT, via Passos et al.",
+  "lic": "MIT",
+  "page": "https://github.com/biankatpas/Cracks-and-Potholes-in-Road-Images-Dataset",
+  "kind": "clear",
+  "truth": [
+   [
+    0.608,
+    0.009,
+    0.961,
+    0.808
+   ],
+   [
+    0.429,
+    0.27,
+    0.582,
+    0.459
+   ],
+   [
+    0.516,
+    0.511,
+    0.558,
+    0.564
+   ],
+   [
+    0.283,
+    0.602,
+    0.448,
+    1.0
+   ],
+   [
+    0.508,
+    0.728,
+    0.566,
+    0.797
+   ]
+  ]
+ },
+ {
+  "file": "hw4.jpg",
+  "name": "Highway survey camera, Brazil (4)",
+  "by": "DNIT, via Passos et al.",
+  "lic": "MIT",
+  "page": "https://github.com/biankatpas/Cracks-and-Potholes-in-Road-Images-Dataset",
+  "kind": "clear",
+  "truth": [
+   [
+    0.67,
+    0.258,
+    1.0,
+    1.0
+   ],
+   [
+    0.577,
+    0.275,
+    0.609,
+    0.305
+   ],
+   [
+    0.524,
+    0.313,
+    0.565,
+    0.341
+   ]
+  ]
+ },
+ {
+  "file": "pune-lane.jpg",
+  "name": "Water-filled hole in a lane, Pune",
+  "kind": "clear",
+  "truth": [
+   [
+    0.08,
+    0.434,
+    0.531,
+    0.667
+   ]
+  ],
+  "by": "Yash Maske et al., QR4Change (cropped, faces and plates blurred)",
+  "lic": "CC BY 4.0",
+  "page": "https://data.mendeley.com/datasets/zndzygc3p3"
+ },
+ {
+  "file": "pune-hole.jpg",
+  "name": "Hole seen from a scooter, Pune",
+  "kind": "clear",
+  "truth": [
+   [
+    0.161,
+    0.268,
+    0.505,
+    0.513
+   ],
+   [
+    0.83,
+    0.65,
+    1,
+    0.83
+   ]
+  ],
+  "by": "Yash Maske et al., QR4Change",
+  "lic": "CC BY 4.0",
+  "page": "https://data.mendeley.com/datasets/zndzygc3p3"
+ },
+ {
+  "file": "hw-single.jpg",
+  "name": "One hole on a highway, Brazil",
+  "kind": "clear",
+  "truth": [
+   [
+    0.285,
+    0.52,
+    0.411,
+    0.609
+   ]
+  ],
+  "by": "DNIT, via Passos et al.",
+  "lic": "MIT",
+  "page": "https://github.com/biankatpas/Cracks-and-Potholes-in-Road-Images-Dataset"
+ },
+ {
+  "file": "hw-gravel.jpg",
+  "name": "Loose, gravelly hole, Brazil",
+  "kind": "clear",
+  "truth": [
+   [
+    0.708,
+    0.744,
+    0.924,
+    0.942
+   ]
+  ],
+  "by": "DNIT, via Passos et al.",
+  "lic": "MIT",
+  "page": "https://github.com/biankatpas/Cracks-and-Potholes-in-Road-Images-Dataset"
  },
  {
   "file": "delhi.jpg",
@@ -12,34 +261,311 @@
   "by": "Rrthakur22",
   "lic": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Broken_Roads_in_India%27s_Capital_New_Delhi.jpg",
-  "note": "The model misses this one: it learned ordinary potholes, not whole-road collapses. That is why the sensor box and citizen reports back it up."
+  "kind": "hard",
+  "why": "A whole road has caved in. The model learned ordinary potholes, not this."
  },
  {
-  "file": "hw1.jpg",
-  "name": "Highway survey camera, Brazil (1)",
-  "by": "DNIT, via Passos et al.",
-  "lic": "MIT",
-  "page": "https://github.com/biankatpas/Cracks-and-Potholes-in-Road-Images-Dataset"
+  "file": "pune-chain.jpg",
+  "name": "A chain of holes, Pune",
+  "kind": "hard",
+  "truth": [
+   [
+    0.434,
+    0.677,
+    0.615,
+    0.838
+   ],
+   [
+    0.367,
+    0.504,
+    0.51,
+    0.581
+   ],
+   [
+    0.33,
+    0.4,
+    0.41,
+    0.45
+   ]
+  ],
+  "by": "Yash Maske et al., QR4Change (faces and plates blurred)",
+  "lic": "CC BY 4.0",
+  "page": "https://data.mendeley.com/datasets/zndzygc3p3",
+  "why": "The far holes are only a few pixels tall."
  },
  {
-  "file": "hw2.jpg",
-  "name": "Highway survey camera, Brazil (2)",
-  "by": "DNIT, via Passos et al.",
-  "lic": "MIT",
-  "page": "https://github.com/biankatpas/Cracks-and-Potholes-in-Road-Images-Dataset"
+  "file": "pune-wet.jpg",
+  "name": "Broken wet lane, Pune",
+  "kind": "hard",
+  "truth": [
+   [
+    0.656,
+    0.493,
+    0.812,
+    0.547
+   ],
+   [
+    0.799,
+    0.425,
+    0.846,
+    0.442
+   ],
+   [
+    0.4,
+    0.72,
+    0.62,
+    0.83
+   ]
+  ],
+  "by": "Yash Maske et al., QR4Change (faces and plates blurred)",
+  "lic": "CC BY 4.0",
+  "page": "https://data.mendeley.com/datasets/zndzygc3p3",
+  "why": "Wet tar shines like water, and a mirror covers part of the road."
  },
  {
-  "file": "hw3.jpg",
-  "name": "Highway survey camera, Brazil (3)",
-  "by": "DNIT, via Passos et al.",
-  "lic": "MIT",
-  "page": "https://github.com/biankatpas/Cracks-and-Potholes-in-Road-Images-Dataset"
+  "file": "pune-mud.jpg",
+  "name": "Muddy shallow holes, Pune",
+  "kind": "hard",
+  "truth": [
+   [
+    0.029,
+    0.336,
+    0.532,
+    0.482
+   ]
+  ],
+  "by": "Yash Maske et al., QR4Change",
+  "lic": "CC BY 4.0",
+  "page": "https://data.mendeley.com/datasets/zndzygc3p3",
+  "why": "The holes have the same colour as the road and no sharp edge."
  },
  {
-  "file": "hw4.jpg",
-  "name": "Highway survey camera, Brazil (4)",
+  "file": "pune-trench.jpg",
+  "name": "Trench filled with stones, Pune",
+  "kind": "hard",
+  "truth": [
+   [
+    0.152,
+    0.36,
+    0.781,
+    0.753
+   ],
+   [
+    0.28,
+    0.738,
+    0.5,
+    1
+   ]
+  ],
+  "by": "Yash Maske et al., QR4Change (cropped)",
+  "lic": "CC BY 4.0",
+  "page": "https://data.mendeley.com/datasets/zndzygc3p3",
+  "why": "Loose stones hide where the hole ends."
+ },
+ {
+  "file": "night-patch.jpg",
+  "name": "Hole in an old patch, at night",
+  "kind": "hard",
+  "truth": [
+   [
+    0.414,
+    0.46,
+    0.626,
+    0.616
+   ]
+  ],
+  "by": "Bengkulu Nighttime Pothole Dataset",
+  "lic": "CC BY 4.0",
+  "page": "https://github.com/Bumbii12/Bengkulu-Nighttime-Pothole-Dataset",
+  "why": "Night. The hole sits inside a repair that has a strong edge of its own."
+ },
+ {
+  "file": "night-edge.jpg",
+  "name": "Broken road edge, at night",
+  "kind": "hard",
+  "truth": [
+   [
+    0.724,
+    0.521,
+    0.938,
+    0.961
+   ]
+  ],
+  "by": "Bengkulu Nighttime Pothole Dataset",
+  "lic": "CC BY 4.0",
+  "page": "https://github.com/Bumbii12/Bengkulu-Nighttime-Pothole-Dataset",
+  "why": "Night. The hole is cut off by the side of the picture."
+ },
+ {
+  "file": "night-pale.jpg",
+  "name": "Shallow pale hole, at night",
+  "kind": "hard",
+  "truth": [
+   [
+    0.318,
+    0.714,
+    0.468,
+    0.993
+   ]
+  ],
+  "by": "Bengkulu Nighttime Pothole Dataset",
+  "lic": "CC BY 4.0",
+  "page": "https://github.com/Bumbii12/Bengkulu-Nighttime-Pothole-Dataset",
+  "why": "Night. The flash wipes out the shadow that normally gives a hole away."
+ },
+ {
+  "file": "night-dark.jpg",
+  "name": "Almost no light",
+  "kind": "hard",
+  "truth": [
+   [
+    0.442,
+    0.771,
+    0.638,
+    0.916
+   ]
+  ],
+  "by": "Bengkulu Nighttime Pothole Dataset",
+  "lic": "CC BY 4.0",
+  "page": "https://github.com/Bumbii12/Bengkulu-Nighttime-Pothole-Dataset",
+  "why": "Nearly black. Hard for people too."
+ },
+ {
+  "file": "hw-mixed.jpg",
+  "name": "Many shallow holes, Brazil",
+  "kind": "hard",
+  "truth": [
+   [
+    0.636,
+    0.12,
+    0.727,
+    0.186
+   ],
+   [
+    0.558,
+    0.152,
+    0.589,
+    0.181
+   ],
+   [
+    0.568,
+    0.203,
+    0.616,
+    0.252
+   ],
+   [
+    0.727,
+    0.505,
+    0.849,
+    0.608
+   ],
+   [
+    0.433,
+    0.67,
+    0.551,
+    0.722
+   ],
+   [
+    0.808,
+    0.691,
+    0.899,
+    0.858
+   ],
+   [
+    0.558,
+    0.692,
+    0.607,
+    0.758
+   ],
+   [
+    0.481,
+    0.823,
+    0.595,
+    0.936
+   ],
+   [
+    0.387,
+    0.906,
+    0.459,
+    0.981
+   ],
+   [
+    0.889,
+    0.958,
+    0.945,
+    1
+   ]
+  ],
   "by": "DNIT, via Passos et al.",
   "lic": "MIT",
-  "page": "https://github.com/biankatpas/Cracks-and-Potholes-in-Road-Images-Dataset"
+  "page": "https://github.com/biankatpas/Cracks-and-Potholes-in-Road-Images-Dataset",
+  "why": "Holes and old patches lie side by side."
+ },
+ {
+  "file": "hw-shade.jpg",
+  "name": "Tree shadow, Brazil",
+  "kind": "hard",
+  "truth": [
+   [
+    0.35,
+    0.581,
+    0.403,
+    0.655
+   ]
+  ],
+  "by": "DNIT, via Passos et al.",
+  "lic": "MIT",
+  "page": "https://github.com/biankatpas/Cracks-and-Potholes-in-Road-Images-Dataset",
+  "why": "The shadow is darker than the damage."
+ },
+ {
+  "file": "pune-grate.jpg",
+  "name": "Storm drain, Pune",
+  "kind": "trick",
+  "truth": [],
+  "by": "Yash Maske et al., QR4Change (cropped)",
+  "lic": "CC BY 4.0",
+  "page": "https://data.mendeley.com/datasets/zndzygc3p3",
+  "why": "A dark opening in the road, but it is meant to be there."
+ },
+ {
+  "file": "pune-slab.jpg",
+  "name": "Concrete cover, Pune",
+  "kind": "trick",
+  "truth": [],
+  "by": "Yash Maske et al., QR4Change (cropped)",
+  "lic": "CC BY 4.0",
+  "page": "https://data.mendeley.com/datasets/zndzygc3p3",
+  "why": "A square patch with a dark border."
+ },
+ {
+  "file": "pune-street.jpg",
+  "name": "Busy street with drains, Pune",
+  "kind": "trick",
+  "truth": [],
+  "by": "Yash Maske et al., QR4Change",
+  "lic": "CC BY 4.0",
+  "page": "https://data.mendeley.com/datasets/zndzygc3p3",
+  "why": "Drain covers and wet marks, but no pothole."
+ },
+ {
+  "file": "pune-manhole.jpg",
+  "name": "Manhole cover, Pune",
+  "kind": "trick",
+  "truth": [],
+  "by": "Yash Maske et al., QR4Change (cropped, faces and plates blurred)",
+  "lic": "CC BY 4.0",
+  "page": "https://data.mendeley.com/datasets/zndzygc3p3",
+  "why": "Round, dark and sunk into the road, like a hole."
+ },
+ {
+  "file": "night-clean.jpg",
+  "name": "Good road at night",
+  "kind": "trick",
+  "truth": [],
+  "by": "Bengkulu Nighttime Pothole Dataset",
+  "lic": "CC BY 4.0",
+  "page": "https://github.com/Bumbii12/Bengkulu-Nighttime-Pothole-Dataset",
+  "why": "Nothing is wrong here."
  }
 ]

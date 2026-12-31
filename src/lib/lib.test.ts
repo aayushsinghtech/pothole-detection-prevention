@@ -1,9 +1,11 @@
+import { LEFT, RIGHT, course, dodgeTo } from './course'
+import { pack, unpack } from './telemetry'
 import { readFileSync } from 'fs'
 import { describe, expect, it } from 'vitest'
 import { Graph, mulberry } from './graph'
 import { findRoute, googleMapsUrl, indexPotholes, MINUTE, planRoutes, sameRoad, type Conditions } from './routing'
 import { seedPotholes, wearOf } from './seed'
-import { Detector, Rig, type Detection, type Thing } from './physics'
+import { depthOf, Detector, Rig, SPECS, type Detection, type Thing } from './physics'
 import type { Vehicle } from './types'
 
 const g = new Graph(JSON.parse(readFileSync('public/data/graph.json', 'utf8'))), wear = wearOf(g), ps = seedPotholes(g, wear, Date.UTC(2026, 11, 31)), idx = indexPotholes(ps)
@@ -58,5 +60,21 @@ describe('sensor box', () => {
       console.log(v, kmh, 'P', (tp / (tp + fp + stray)).toFixed(2), 'R', (tp / (tp + fn)).toFixed(2), 'stray', stray, 'sev shallow/deep', av(lo), av(hi), 'manhole size max', Math.max(0,...mh), m.slice(0, 3).join('; '))
       { expect(tp / (tp + fn)).toBeGreaterThan(0.8); expect(tp / (tp + fp + stray)).toBeGreaterThan(0.8) }
     }
+  })
+})
+
+describe('sensor drive', () => {
+  const run = (v: Vehicle, home: number, dodge = false) => { const rig = new Rig(v, home), base = course(v); rig.s = 60; rig.obstacles = base.map((o) => ({ ...o })); const dip = new Map<number, number>(); while (rig.s < 900) { const near = base.filter((o) => o.kind === 'pothole' && o.s - rig.s < 40 && o.s - rig.s > -rig.spec.base - 1.5).sort((a, b) => a.s - b.s); if (dodge) rig.lat += Math.max(-0.095, Math.min(0.095, dodgeTo(v, home, near) - rig.lat)); rig.step(0.05, 32); for (const o of rig.obstacles) if (o.kind === 'pothole' && rig.s > o.s && rig.s < o.s + o.len + 0.6) dip.set(o.id, Math.min(dip.get(o.id) ?? 0, rig.u[0], rig.u[1])) } return { holes: rig.obstacles.filter((o) => o.kind === 'pothole'), dip } }
+  for (const v of ['car', 'auto', 'bus', 'ambulance'] as const) it(`${v}: a wheel drops into every pothole in its lane, on both lanes`, () => {
+    for (const lane of [LEFT, RIGHT]) { const { holes, dip } = run(v, lane), mine = holes.filter((o) => Math.sign(o.lat - 0) === Math.sign(lane) || Math.abs(o.lat - lane) < 1.2).filter((o) => Math.abs(Math.abs(o.lat - lane) - SPECS[v].track / 2) < 0.01); expect(mine.length).toBeGreaterThan(6); for (const o of mine) { expect(o.hit).toBe(true); expect(dip.get(o.id)!).toBeLessThan(-o.depth * 0.35) } }
+    expect(run(v, LEFT, true).holes.filter((o) => o.hit).length).toBeLessThanOrEqual(1)
+  })
+  it('names the side and the depth of a pothole from motion alone', () => {
+    for (const v of ['car', 'auto', 'bus', 'ambulance'] as const) { const r = mulberry(991), rig = new Rig(v, LEFT, 5), det = new Detector(v), h = SPECS[v].track / 2, err: number[] = []; let side = 0, n = 0, last = 0; for (let i = 0; i < 40; i++) rig.obstacles.push({ id: i, kind: 'pothole', s: 80 + i * 45, lat: LEFT + (r() < 0.5 ? -h : h), len: 0.6 + r() * 0.6, width: 0.65 + r() * 0.35, depth: 0.05 + r() * 0.08 })
+      while (rig.s < 1920) { rig.step(0.05, 32); for (const q of rig.samples) if (q.t > last) { last = q.t; const d = det.push(q); if (d?.kind !== 'pothole') continue; const o = rig.obstacles.find((o) => d.s > o.s - 3 && d.s < o.s + 14); if (!o) continue; n++; if (d.side === (o.lat < LEFT ? 'left' : 'right')) side++; err.push(Math.abs(depthOf(v, d) - o.depth)) } }
+      const mean = err.reduce((a, b) => a + b, 0) / err.length; console.log(v, 'side', side, 'of', n, 'depth error', (mean * 100).toFixed(1), 'cm'); expect(n).toBeGreaterThan(34); expect(side / n).toBeGreaterThan(0.85); expect(mean).toBeLessThan(0.025) }
+  })
+  it('packs an event into 24 bytes and reads it back', () => {
+    const e = { device: 2026, time: 1767225600000, lat: 13.0301234, lon: 77.5647891, heading: 312, speed: 32, kind: 'pothole' as const, side: 'left' as const, severity: 8.4, peak: 1.34, depth: 0.092, ms: 410, roll: 33, rough: 1.15 }, b = pack(e), q = unpack(b)!; expect(b.length).toBe(24); expect(q.kind).toBe('pothole'); expect(q.side).toBe('left'); expect(q.lat).toBeCloseTo(e.lat, 6); expect(q.lon).toBeCloseTo(e.lon, 6); expect(q.depth).toBeCloseTo(e.depth, 3); expect(q.heading).toBe(312); expect(q.time).toBe(e.time); b[7] ^= 1; expect(unpack(b)).toBeNull()
   })
 })

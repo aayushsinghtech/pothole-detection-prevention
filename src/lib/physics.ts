@@ -5,16 +5,16 @@ import type { Vehicle } from './types'
 
 export type Thing = 'pothole' | 'breaker' | 'manhole'
 export interface Obstacle { id: number; kind: Thing; s: number; lat: number; len: number; width: number; depth: number; hit?: boolean }
-interface Spec { ms: number; mu: number; ks: number; cs: number; kt: number; track: number; base: number }
+interface Spec { ms: number; mu: number; ks: number; cs: number; kt: number; track: number; base: number; tyre: number }
 export const SPECS: Record<Vehicle, Spec> = {
-  bike: { ms: 95, mu: 14, ks: 13000, cs: 900, kt: 95000, track: 0.05, base: 1.3 },
-  auto: { ms: 110, mu: 14, ks: 15000, cs: 900, kt: 95000, track: 1.15, base: 2.0 },
-  car: { ms: 290, mu: 36, ks: 19000, cs: 1500, kt: 185000, track: 1.5, base: 2.5 },
-  bus: { ms: 1500, mu: 190, ks: 120000, cs: 10500, kt: 900000, track: 2.1, base: 5.5 },
-  ambulance: { ms: 620, mu: 55, ks: 42000, cs: 3600, kt: 300000, track: 1.7, base: 3.4 },
+  bike: { ms: 95, mu: 14, ks: 13000, cs: 900, kt: 95000, track: 0.05, base: 1.3, tyre: 0.05 },
+  auto: { ms: 110, mu: 14, ks: 15000, cs: 900, kt: 95000, track: 1.15, base: 2.0, tyre: 0.05 },
+  car: { ms: 290, mu: 36, ks: 19000, cs: 1500, kt: 185000, track: 1.5, base: 2.5, tyre: 0.09 },
+  bus: { ms: 1500, mu: 190, ks: 120000, cs: 10500, kt: 900000, track: 2.1, base: 5.5, tyre: 0.14 },
+  ambulance: { ms: 620, mu: 55, ks: 42000, cs: 3600, kt: 300000, track: 1.7, base: 3.4, tyre: 0.1 },
 }
 export interface Sample { t: number; s: number; az: number; roll: number; pitch: number; v: number }
-export interface Detection { t: number; s: number; kind: Thing | 'rough'; peak: number; ratio: number; ms: number; severity: number }
+export interface Detection { t: number; s: number; kind: Thing | 'rough'; peak: number; ratio: number; ms: number; severity: number; side: 'left' | 'right' | 'both'; roll: number; v: number }
 export const G = 9.81
 
 function shape(o: Obstacle, x: number) { // smooth-edged height at distance x along the road
@@ -29,7 +29,7 @@ export class Rig {
   get spec() { return SPECS[this.vehicle] }
   road(x: number, y: number) { // normal city asphalt plus obstacles
     let h = 0; for (let i = 0; i < 8; i++) h += (0.0021 / (1 + i * 0.55)) * Math.sin(x * (0.5 + i * 0.83) + this.ph[i] + (y > this.lat ? this.ph[i + 8] * 0.35 : 0))
-    for (const o of this.obstacles) if (x >= o.s && x <= o.s + o.len && (o.kind === 'breaker' || Math.abs(y - o.lat) < o.width / 2)) { h += shape(o, x); o.hit = true }
+    for (const o of this.obstacles) if (x >= o.s && x <= o.s + o.len && (o.kind === 'breaker' || Math.abs(y - o.lat) < o.width / 2 + this.spec.tyre)) { h += shape(o, x); o.hit = true }
     return h
   }
   /** Advance by dt seconds. Integrates at 1 kHz, samples at 100 Hz. */
@@ -51,6 +51,10 @@ export class Rig {
     }
   }
 }
+/** Depth from motion: log-linear fit on simulated holes 4 to 13 cm deep, typically within 1.5 cm on holes it was not fitted to. */
+const DEPTH: Record<Vehicle, [number, number, number, number] | null> = { bike: null, auto: [-4.114, 0.508, 0.32, 0.391], car: [-2.265, 0.827, 0.036, 0.113], bus: [-1.985, 0.941, -0.133, 0.15], ambulance: [-2.619, 0.783, 0.125, 0.179] }
+/** Estimated hole depth in metres. */
+export function depthOf(v: Vehicle, d: Pick<Detection, 'peak' | 'roll' | 'v'>) { const k = DEPTH[v]; return k ? Math.max(0.02, Math.min(0.16, Math.exp(k[0] + k[1] * Math.log(d.peak) + k[2] * Math.log(d.roll + 1) + k[3] * Math.log(Math.max(1, d.v))))) : 0 }
 const SMALL: Record<Vehicle, number> = { bike: 3, auto: 3.4, car: 2.6, bus: 2.8, ambulance: 2.5 }
 /** What runs on the ESP32. Works one sample at a time with a few bytes of state. */
 export class Detector {
@@ -65,9 +69,9 @@ export class Detector {
     if (!this.ev.length && this.cool > 0) { this.cool--; return null }
     this.ev.push({ ...q, az: a }); this.quiet = loud ? 0 : this.quiet + 1
     // wait long enough for the rear axle to cross as well
-    const wait = Math.min(55, Math.max(20, (SPECS[this.vehicle].base / Math.max(2, q.v)) * 100 + 12)); if (this.quiet < wait && this.ev.length < 220) return null
+    const wait = Math.min(190, Math.max(20, (SPECS[this.vehicle].base / Math.max(2, q.v)) * 100 + 12)); if (this.quiet < wait && this.ev.length < 420) return null
     const E = this.ev; this.ev = []; this.quiet = 0; this.cool = 10
-    let peak = 0, roll = 0, pitch = 0, first = 0; for (const e of E) { peak = Math.max(peak, Math.abs(e.az)); roll = Math.max(roll, Math.abs(e.roll)); pitch = Math.max(pitch, Math.abs(e.pitch)); if (!first && Math.abs(e.az) > this.threshold * 0.7) first = Math.sign(e.az) }
+    let side = 0, peak = 0, roll = 0, pitch = 0, first = 0; for (const e of E) { peak = Math.max(peak, Math.abs(e.az)); roll = Math.max(roll, Math.abs(e.roll)); pitch = Math.max(pitch, Math.abs(e.pitch)); if (!side && Math.abs(e.roll) > 5) side = Math.sign(e.roll); if (!first && Math.abs(e.az) > this.threshold * 0.7) first = Math.sign(e.az) }
     const ratio = roll / (pitch + 0.5), v = Math.max(2.5, E[0].v)
     let kind: Detection['kind']
     if (two) kind = first > 0 ? 'breaker' : peak < this.threshold * 1.5 ? 'manhole' : 'pothole' // one track: only the first direction of travel helps
@@ -75,6 +79,6 @@ export class Detector {
     else kind = 'pothole'
     const size = (two ? peak * 1.0 : roll * SPECS[this.vehicle].track * 0.11 + peak * 0.32) * (0.9 + 0.15 * v) // fast wheels skip over a hole, so scale back up
     if (kind === 'pothole' && size < SMALL[this.vehicle] * (0.6 + 0.05 * v)) kind = 'manhole' // too small to be a pothole: a cover or a joint
-    return { t: E[0].t, s: E[0].s, kind, peak: peak / G, ratio, ms: (E[E.length - 1].t - E[0].t) * 1000 - wait * 10, severity: Math.max(1, Math.min(10, Math.round(size * 10) / 10)) }
+    return { t: E[0].t, s: E[0].s, kind, peak: peak / G, ratio, ms: (E[E.length - 1].t - E[0].t) * 1000 - wait * 10, severity: Math.max(1, Math.min(10, Math.round(size * 10) / 10)), side: kind !== 'pothole' || !side ? 'both' : side < 0 ? 'left' : 'right', roll, v: E[0].v }
   }
 }

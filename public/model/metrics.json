@@ -1,1 +1,6 @@
-{"map50":0.541,"precision":0.61,"recall":0.552,"images":18,"boxes":41,"roadcam50":0.568}
+{"sets":[
+ {"name":"Indian roads, mixed photos","images":18,"boxes":58,"precision":0.62,"recall":0.52,"map50":0.53},
+ {"name":"Pune, from a scooter","images":19,"boxes":21,"precision":0.81,"recall":0.61,"map50":0.71},
+ {"name":"Night, flash or street light","images":21,"boxes":22,"precision":0.77,"recall":0.92,"map50":0.94},
+ {"name":"Highway camera, Brazil","images":96,"boxes":157,"precision":0.62,"recall":0.59,"map50":0.6}
+]}

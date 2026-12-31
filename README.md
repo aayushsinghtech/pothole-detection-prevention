@@ -53,17 +53,38 @@ New here? Press **Start the 5-step tour** on the first screen. It follows one po
 
 ### 1. Camera AI
 
-Test it on sample photos, your own photo or video, or a live camera. Daylight, rain and shake sliders show where it starts to struggle.
+Test it on 25 sample photos, your own photo or video, or a live camera. The samples come in three groups: **clear**, **difficult** (night, mud, shade, far away) and **tricks** with no pothole at all, such as drains and manhole covers. Tick **Show the answers** to compare the AI with the labelled potholes, misses included.
+
+Daylight, rain and shake sliders make any picture harder.
 
 ![Camera AI marking potholes on a highway](docs/camera.jpg)
 
 ### 2. Sensor box
 
-A 3D drive with a suspension model for each vehicle. The detector sees only motion, never the road. You can also turn your phone into the sensor.
+A 3D drive along a Bengaluru street with a suspension model for each vehicle. The detector sees only motion, never the road. You can also turn your phone into the sensor.
+
+- Drive a car, auto, bus or ambulance. Steer with the arrow keys; the vehicle stays where you put it.
+- Watch from outside, from the driver's seat or beside the wheel, by day, evening or night, in rain, in slow motion, with sound.
+- Potholes the network already knows are marked ahead, and the vehicle can steer around them.
 
 | On the road | Inside the box |
 |---|---|
 | ![Car hitting a pothole in the simulation](docs/sensor.jpg) | ![Exploded view of the sensor box](docs/sensor-box.jpg) |
+
+| A bus wheel in a pothole | Driver's view on a rainy night |
+|---|---|
+| ![Bus wheel dropping into a pothole](docs/sensor-wheel.jpg) | ![Driver's view with a known pothole marked ahead](docs/sensor-night.jpg) |
+
+**What the box records**
+
+| Data | How it is used |
+|---|---|
+| GPS position, heading, speed, time | Places the jolt on the map |
+| Up-down force, body roll, body pitch, 100 times a second | Tells a pothole from a speed breaker or a cover |
+| Which wheel dropped, and estimated depth | Goes into the repair ticket |
+| Road roughness for every 100 m | Shows wear before a pothole forms |
+
+Each jolt is sent as one 24-byte packet with a checksum. Events and raw motion can be saved as CSV.
 
 ### 3. Routes
 
@@ -93,9 +114,9 @@ Forecasts which roads will fail next from rain, traffic and wear, then spends a 
 
 ### On a phone
 
-| | | |
-|---|---|---|
-| ![Overview on a phone](docs/phone-overview.jpg) | ![Camera on a phone](docs/phone-camera.jpg) | ![Routes on a phone](docs/phone-routes.jpg) |
+| | | | |
+|---|---|---|---|
+| ![Overview on a phone](docs/phone-overview.jpg) | ![Camera on a phone](docs/phone-camera.jpg) | ![Sensor box on a phone](docs/phone-sensor.jpg) | ![Routes on a phone](docs/phone-routes.jpg) |
 
 ## Run it
 
@@ -113,7 +134,7 @@ cd pothole-detection-prevention && npm install
 npm run dev
 ```
 
-`npm test` checks the routes, one-way roads, the Google Maps link and the sensor's accuracy for each vehicle.
+`npm test` checks the routes, one-way roads, the Google Maps link, the data packet, and that each vehicle's wheels really meet the potholes and are named correctly.
 
 ## Deploy
 
@@ -138,19 +159,22 @@ Live camera, location and phone motion need HTTPS, which both provide.
 
 ### How good is the AI?
 
-| Test set, never trained on | Photos | Precision | Recall | mAP50 |
-|---|---|---|---|---|
-| Indian roads | 18 | 0.61 | 0.55 | 0.54 |
-| Highway camera, Brazil | 96 | 0.59 | 0.54 | 0.57 |
+| Test set, never trained on | Photos | Potholes | Precision | Recall | mAP50 |
+|---|---|---|---|---|---|
+| Indian roads, mixed photos | 18 | 58 | 0.62 | 0.52 | 0.53 |
+| Pune, from a scooter | 19 | 21 | 0.81 | 0.61 | 0.71 |
+| Night, flash or street light | 21 | 22 | 0.77 | 0.92 | 0.94 |
+| Highway camera, Brazil | 96 | 157 | 0.62 | 0.59 | 0.60 |
 
-This is an early result on a small test. Training steps, data sources and known misses are in [`ml/README.md`](ml/README.md).
+These are early results on small tests, and the night photos show only a few different holes. Training steps, data sources and known misses are in [`ml/README.md`](ml/README.md).
 
 ## Project layout
 
 ```text
 src/views/       one file per screen
 src/lib/         routing, suspension physics, forecast, tickets, tests
-src/components/  map and 3D scene
+src/components/  map and 3D stage
+src/world/       3D street, vehicles, weather and sound, all drawn in code
 src/workers/     AI model runner
 public/          road data, model, sample photos
 ml/              training scripts and model notes
@@ -161,7 +185,7 @@ ml/              training scripts and model notes
 - Reports stay in one browser. Sharing them needs a database.
 - Google Maps cannot be told about potholes. We pass it stops along our route, and it may choose its own roads between them.
 - Travel times use average speeds, not live traffic.
-- The model misses large collapses, night scenes and distant potholes.
+- The model misses large collapses and distant potholes, and manhole covers can still fool it.
 
 ## What comes next
 
@@ -177,5 +201,5 @@ ml/              training scripts and model notes
 ## Credits and licences
 
 - Roads and places: Overture Maps Foundation and © OpenStreetMap contributors (ODbL)
-- Photos: Gangaasoonu and Rrthakur22 on Wikimedia Commons (CC BY-SA 4.0), and [DNIT highway images](https://github.com/biankatpas/Cracks-and-Potholes-in-Road-Images-Dataset) (MIT)
+- Photos: Gangaasoonu and Rrthakur22 on Wikimedia Commons (CC BY-SA 4.0), [QR4Change photos from Pune](https://data.mendeley.com/datasets/zndzygc3p3) (CC BY 4.0, some cropped, with faces and plates blurred), the [Bengkulu Nighttime Pothole Dataset](https://github.com/Bumbii12/Bengkulu-Nighttime-Pothole-Dataset) (CC BY 4.0), and [DNIT highway images](https://github.com/biankatpas/Cracks-and-Potholes-in-Road-Images-Dataset) (MIT)
 - Model: Ultralytics YOLO11, AGPL-3.0. A closed-source product needs their commercial licence or a model from another family.

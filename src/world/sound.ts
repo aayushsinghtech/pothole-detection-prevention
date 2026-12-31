@@ -1,0 +1,14 @@
+// Road sound made in the browser. No audio files.
+export class Sound {
+  private c: AudioContext; private out: GainNode; private e1: OscillatorNode; private e2: OscillatorNode; private eg: GainNode; private rg: GainNode; private rf: BiquadFilterNode; private wg: GainNode; private noise: AudioBuffer
+  constructor() {
+    const c = (this.c = new AudioContext()); this.out = c.createGain(); this.out.gain.value = 0.5; this.out.connect(c.destination); this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260; this.eg = c.createGain(); this.eg.gain.value = 0; this.e1 = c.createOscillator(); this.e1.type = 'sawtooth'; this.e2 = c.createOscillator(); this.e2.type = 'triangle'; this.e1.connect(lp); this.e2.connect(lp); lp.connect(this.eg).connect(this.out); this.e1.start(); this.e2.start()
+    const loop = (type: BiquadFilterType, f: number) => { const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.noise; s.loop = true; b.type = type; b.frequency.value = f; g.gain.value = 0; s.connect(b).connect(g).connect(this.out); s.start(); return { b, g } }
+    const r = loop('lowpass', 300), w = loop('highpass', 2600); this.rg = r.g; this.rf = r.b; this.wg = w.g
+  }
+  update(v: number, on: boolean, rain: boolean, big: boolean) { const t = this.c.currentTime, set = (p: AudioParam, x: number) => p.setTargetAtTime(x, t, 0.12), f = (big ? 26 : 38) + ((v * 5) % 34) + v * 1.4; set(this.e1.frequency, f); set(this.e2.frequency, f * 2.01); set(this.eg.gain, on ? 0.09 : 0); set(this.rg.gain, on ? Math.min(0.3, v * 0.017) : 0); set(this.rf.frequency, 220 + v * 38); set(this.wg.gain, on && rain ? 0.07 : 0) }
+  thud(g: number) { const c = this.c, t = c.currentTime, o = c.createOscillator(), a = c.createGain(), s = c.createBufferSource(), f = c.createBiquadFilter(), b = c.createGain(), k = Math.min(1, 0.35 + g * 0.5); o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(34, t + 0.22); a.gain.setValueAtTime(k, t); a.gain.exponentialRampToValueAtTime(0.001, t + 0.32); o.connect(a).connect(this.out); o.start(t); o.stop(t + 0.35); s.buffer = this.noise; f.type = 'bandpass'; f.frequency.value = 700; b.gain.setValueAtTime(k * 0.5, t); b.gain.exponentialRampToValueAtTime(0.001, t + 0.13); s.connect(f).connect(b).connect(this.out); s.start(t); s.stop(t + 0.15) }
+  beep() { const c = this.c, t = c.currentTime; for (const [d, f] of [[0, 880], [0.13, 1175]]) { const o = c.createOscillator(), a = c.createGain(); o.frequency.value = f; a.gain.setValueAtTime(0.0001, t + d); a.gain.exponentialRampToValueAtTime(0.13, t + d + 0.02); a.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.12); o.connect(a).connect(this.out); o.start(t + d); o.stop(t + d + 0.14) } }
+  stop() { void this.c.close() }
+}
