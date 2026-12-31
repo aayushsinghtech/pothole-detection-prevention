@@ -100,7 +100,7 @@ Forecasts which roads will fail next from rain, traffic and wear, then spends a 
 You need Node.js 22.
 
 ```bash
-git clone https://github.com/aayushsinghtech/pothole-detection-prevention.git
+git clone https://github.com/aayushsinghtech/Pothole-detection-system-.git pothole-detection-prevention
 ```
 
 ```bash
