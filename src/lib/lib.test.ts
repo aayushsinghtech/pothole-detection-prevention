@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs'
 import { describe, expect, it } from 'vitest'
 import { Graph, mulberry } from './graph'
-import { findRoute, googleMapsUrl, indexPotholes, type Conditions } from './routing'
+import { findRoute, googleMapsUrl, indexPotholes, MINUTE, planRoutes, sameRoad, type Conditions } from './routing'
 import { seedPotholes, wearOf } from './seed'
 import { Detector, Rig, type Detection, type Thing } from './physics'
 import type { Vehicle } from './types'
@@ -16,12 +16,24 @@ describe('routing', () => {
     const K = Object.keys(places) as (keyof typeof places)[]
     for (const a of K) for (const b of K) if (a !== b) {
       const t0 = performance.now(), F = findRoute(g, idx, places[a], places[b], 'fastest', c)!, S = findRoute(g, idx, places[a], places[b], 'smoothest', c)!, X = findRoute(g, idx, places[a], places[b], 'safest', c)!, ms = performance.now() - t0
-      if (a === 'msrit' || a === 'kora') console.log(a, b, [F, S, X].map((r) => `${(r.seconds / 60).toFixed(0)}min ${(r.metres / 1000).toFixed(1)}km ${r.hits.length}ph ${r.severe}sev c${r.comfort} r${r.riskIndex}`).join(' | '), ms.toFixed(0) + 'ms')
+      if (a === 'msrit' || a === 'kora') console.log(a, b, [F, S, X].map((r) => `${(r.seconds / 60).toFixed(0)}min ${(r.metres / 1000).toFixed(1)}km ${r.hits.length}ph ${r.severe}sev c${r.comfort} r${r.risk.toFixed(0)}`).join(' | '), ms.toFixed(0) + 'ms')
       expect(F.seconds).toBeLessThanOrEqual(S.seconds + 1e-6); expect(F.seconds).toBeLessThanOrEqual(X.seconds + 1e-6)
       expect(S.metres).toBeGreaterThan(500)
       for (const r of [F, S, X]) for (const l of r.edges) if (g.edges[l.edge].oneway) expect(l.fwd).toBe(true)
     }
   })
+  it('offers real alternatives inside the extra time', () => {
+    const P = JSON.parse(readFileSync('public/data/places.json', 'utf8')).map((p: any) => g.snap(p.slice(2))), r = mulberry(5); let n = 0, same = 0
+    while (n < 60) {
+      const a = P[Math.floor(r() * P.length)], b = P[Math.floor(r() * P.length)], R = a === b ? null : planRoutes(g, idx, a, b, c, 300); if (!R || R.fastest.metres < 3000) continue; n++
+      const { fastest: F, smoothest: S, safest: X } = R; if (sameRoad(F, S) && sameRoad(F, X)) same++
+      for (const q of [S, X]) { expect(q.seconds).toBeGreaterThanOrEqual(F.seconds - 1e-6); expect(q.seconds).toBeLessThanOrEqual(F.seconds + 300) }
+      for (const q of [S, X]) expect(q.severe).toBeLessThanOrEqual(F.severe)
+      expect(S.comfort).toBeGreaterThanOrEqual(F.comfort); expect(X.safety).toBeGreaterThanOrEqual(F.safety)
+      expect(S.jolt).toBeLessThanOrEqual(X.jolt + (X.seconds - S.seconds) / MINUTE.jolt + 1e-6); expect(X.risk).toBeLessThanOrEqual(S.risk + (S.seconds - X.seconds) / MINUTE.risk + 1e-6)
+    }
+    console.log('identical on all three', same, 'of', n); expect(same / n).toBeLessThan(0.15)
+  }, 30000)
   it('builds a Google Maps link within the waypoint limit', () => {
     const F = findRoute(g, idx, places.msrit, places.indira, 'fastest', c)!, S = findRoute(g, idx, places.msrit, places.indira, 'smoothest', c)!, u = new URL(googleMapsUrl(g, S, F, 3))
     console.log(u.toString()); expect((u.searchParams.get('waypoints') ?? '').split('|').length).toBeLessThanOrEqual(3)
