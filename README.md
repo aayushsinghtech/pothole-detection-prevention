@@ -15,6 +15,8 @@ One system that spots a pothole, confirms it, steers drivers around it, gets it 
 ![MapLibre](https://img.shields.io/badge/MapLibre-17191d?logo=maplibre)
 ![No server](https://img.shields.io/badge/server-none-0f7a43?labelColor=17191d)
 
+### [Open the live demo](https://aayushsinghtech.github.io/pothole-detection-prevention/)
+
 [Screens](#screens) · [How it works](#how-it-works) · [Run it](#run-it) · [Deploy](#deploy) · [What is real](#what-is-real-and-what-is-simulated) · [Limits](#limits)
 
 </div>
@@ -100,7 +102,7 @@ Forecasts which roads will fail next from rain, traffic and wear, then spends a 
 You need Node.js 22.
 
 ```bash
-git clone https://github.com/aayushsinghtech/Pothole-detection-system-.git pothole-detection-prevention
+git clone https://github.com/aayushsinghtech/pothole-detection-prevention.git
 ```
 
 ```bash
